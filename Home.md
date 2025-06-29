@@ -365,7 +365,8 @@ app.enhance('#subscription-section', () => ({
 ```javascript
 // Day 60: Multiple enhanced elements sharing state
 // Header navigation with theme toggle
-app.enhance('.header-nav', (context) => ({
+app.enhance('.header-nav', (context) => {
+selectors:{
   '.theme-toggle': {
     onclick: () => {
       const currentTheme = context.getState('ui.theme', 'light');
@@ -384,7 +385,8 @@ app.enhance('.header-nav', (context) => ({
       context.setState('ui.drawer.open', !isOpen);
     }
   }
-}));
+}
+});
 
 // Separate sidebar drawer that reacts to same state
 app.enhance('.sidebar-drawer', (context) => ({
