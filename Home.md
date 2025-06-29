@@ -263,7 +263,8 @@ app.enhance('.checkout-button', {
 
 ```javascript
 // Table Enhancement - Pure nested selectors approach!
-juris.enhance('.data-table', (ctx) => ({
+juris.enhance('.data-table', (ctx) => {
+    selectors:{
     // Header cells become sortable
     'th[data-column]': {
         className: (el) => () => {
@@ -315,7 +316,8 @@ juris.enhance('.data-table', (ctx) => ({
             };
         }
     }
-}));
+}
+});
 ```
 
 #### Component Composition via Enhancement:
