@@ -1341,8 +1341,8 @@ npm install react react-dom webpack babel-loader @babel/preset-react
 ```
 
 ```html
-<!-- Juris: Single script inclusion -->
-<script src="https://cdn.jsdelivr.net/npm/juris@latest/dist/juris.min.js"></script>
+<!-- Juris: Single script inclusion to use the latest -->
+<script src="https://cdn.jsdelivr.net/npm/juris"></script>
 <script>
 // Start building immediately
 const app = new Juris({
