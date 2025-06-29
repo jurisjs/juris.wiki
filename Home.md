@@ -391,7 +391,8 @@ selectors:{
 });
 
 // Separate sidebar drawer that reacts to same state
-app.enhance('.sidebar-drawer', (context) => ({
+app.enhance('.sidebar-drawer', (context) => {
+selectors:{
   style: () => ({
     transform: context.getState('ui.drawer.open', false) 
       ? 'translateX(0)' 
@@ -402,7 +403,8 @@ app.enhance('.sidebar-drawer', (context) => ({
   '.close-btn': {
     onclick: () => context.setState('ui.drawer.open', false)
   }
-}));
+}
+});
 
 // Main content area also reacts to theme changes
 app.enhance('.main-content', (context) => ({
@@ -417,7 +419,8 @@ app.enhance('.main-content', (context) => ({
 }));
 
 // Footer theme toggle (different element, same state)
-app.enhance('.footer-controls', (context) => ({
+app.enhance('.footer-controls', (context) => {
+ selectors:{
   '.theme-switch': {
     onclick: () => {
       const currentTheme = context.getState('ui.theme', 'light');
@@ -428,7 +431,8 @@ app.enhance('.footer-controls', (context) => ({
       return `theme-switch ${theme}`;
     }
   }
-}));
+}
+});
 ```
 
 #### Stage 4: Full Application
