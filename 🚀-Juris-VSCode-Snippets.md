@@ -1,6 +1,6 @@
 <html>
 <body>
-<!--StartFragment--><html><head></head><body><h1>🚀 Juris VSCode Snippets</h1>
+<!--StartFragment--><html><head></head><body>
 <p><strong>The ultimate VSCode snippet collection for Juris Framework development</strong></p>
 <p>Boost your productivity with 200+ intelligent code snippets for building Juris Object VDOM applications. Get complete components, forms, layouts, and patterns with proper JSDoc type annotations.</p>
 <p><img src="https://img.shields.io/badge/Juris-0.8.0-blue.svg" alt="Juris Framework">
