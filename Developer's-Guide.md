@@ -2,6 +2,9 @@
 
 **Version 0.8.0** - The only Non-Blocking Reactive Framework for JavaScript
 
+Developers are now enjoying coding with Juris with VSCode Snippets and IntelliSense make you install them
+[VSCode-Snippets](https://github.com/jurisjs/juris/wiki/%F0%9F%9A%80-Juris-VSCode-Snippets)
+[JSDoc-TypeScript-Definitions](https://github.com/jurisjs/juris/wiki/%F0%9F%9A%80-Juris-JSDoc-TypeScript-Definitions)
 ## ⚠️ Important: Follow This Reference Guide
 
 **This guide contains the canonical patterns and conventions for Juris development.** Following these patterns is essential to:
