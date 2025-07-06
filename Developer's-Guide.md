@@ -32,7 +32,7 @@ Developers are now enjoying coding with Juris with VSCode Snippets and IntelliSe
 - Manual DOM manipulation outside Juris
 
 **⚠️ Security Best Practice**
-- Never inject Juris instance in window and globals in production.
+- Never inject Juris instance and setState function into window and globals in production.
 - Use innerHTML with caution by sanitizing user provided data.
 
 Follow these patterns religiously to build maintainable, performant Juris applications.
