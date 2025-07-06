@@ -28,7 +28,7 @@ Developers are now enjoying coding with Juris with VSCode Snippets and IntelliSe
 - Mixing business logic in UI components
 - Deeply nested state objects
 - Unnecessary re-renders (use `"ignore"` pattern)
-- Complex conditional logic in reactive functions
+- Using re-usable code into reactive attributes, props and children. Use headless or component body your reusable codes
 - Manual DOM manipulation outside Juris
 
 **⚠️ Security Best Practice**
