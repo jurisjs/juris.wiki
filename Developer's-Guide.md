@@ -326,6 +326,7 @@ const app = new Juris({
 // Get state with default fallback
 const name = app.getState('user.name', 'Unknown');
 const theme = app.getState('settings.theme', 'light');
+//accessing getState via app means you are outside the component scope.
 
 // Set state (triggers reactivity)
 app.setState('user.name', 'Jane');
@@ -354,11 +355,11 @@ unsubscribe();
 
 ```javascript
 // Manual batching for performance
-app.stateManager.beginBatch();
-app.setState('user.name', 'John');
-app.setState('user.age', 31);
-app.setState('user.email', 'john@example.com');
-app.stateManager.endBatch(); // Single render update
+app.executeBatch(()=>{
+  app.setState('user.name', 'John');
+  app.setState('user.age', 31);
+  app.setState('user.email', 'john@example.com');
+})
 
 // Check if batching is active
 if (app.stateManager.isBatchingActive()) {
