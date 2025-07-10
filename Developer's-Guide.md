@@ -1490,6 +1490,353 @@ const app = new Juris({
   middleware: [errorHandlingMiddleware]
 });
 ```
+# Element Parameter in Reactive Functions
+
+## Overview
+
+Juris reactive functions receive the DOM element instance as their first parameter, enabling context-aware updates based on the element's current state, attributes, and properties.
+
+## Basic Syntax
+
+```javascript
+{
+  div: {
+    className: (element) => {
+      // element is the actual DOM element
+      const hasChildren = element.children.length > 0;
+      return hasChildren ? 'parent' : 'empty';
+    }
+  }
+}
+```
+
+## Function Signatures
+
+### Without Element Parameter (Legacy)
+```javascript
+className: () => getState('some.path')
+```
+
+### With Element Parameter (Recommended)
+```javascript
+className: (element) => {
+  const state = getState('some.path');
+  const elementContext = element.getAttribute('data-type');
+  return `${elementContext}-${state}`;
+}
+```
+
+## Processing Order
+
+Understanding when reactive functions execute is crucial:
+
+1. **Element creation**: `document.createElement(tagName)`
+2. **Attributes processed**: `className`, `style`, `data-*`, etc.
+3. **Children added**: `children` property processed last
+
+```javascript
+{
+  div: {
+    // Runs BEFORE children are added
+    className: (element) => {
+      console.log(element.children.length); // Always 0
+      return 'container';
+    },
+    
+    // Runs AFTER element and attributes are set
+    children: (element) => {
+      console.log(element.className); // 'container'
+      return [{ span: { text: 'Child content' } }];
+    }
+  }
+}
+```
+
+## Common Patterns
+
+### Conditional Styling Based on Element State
+```javascript
+{
+  input: {
+    className: (element) => {
+      const value = getState('form.email');
+      const isRequired = element.hasAttribute('required');
+      const inputType = element.type;
+      
+      let classes = ['form-field'];
+      
+      if (isRequired && !value) {
+        classes.push('field-required');
+      }
+      
+      if (inputType === 'email' && value && !value.includes('@')) {
+        classes.push('field-invalid');
+      }
+      
+      return classes.join(' ');
+    }
+  }
+}
+```
+
+### Performance Optimization
+```javascript
+{
+  div: {
+    style: (element) => {
+      const newColor = getState('theme.color');
+      const currentColor = element.style.color;
+      
+      // Return same value to minimize framework overhead
+      if (currentColor === newColor) {
+        return { color: newColor }; // Framework will detect no change
+      }
+      
+      return { color: newColor };
+    }
+  }
+}
+```
+
+### Responsive Behavior
+```javascript
+{
+  canvas: {
+    width: (element) => {
+      const scale = getState('ui.scale');
+      const container = element.parentElement;
+      const containerWidth = container ? container.offsetWidth : 800;
+      
+      return Math.floor(containerWidth * scale);
+    }
+  }
+}
+```
+
+### Element-Aware Children
+```javascript
+{
+  div: {
+    children: (element) => {
+      const items = getState('list.items');
+      const elementId = element.getAttribute('data-list-type');
+      
+      if (elementId === 'compact') {
+        return items.slice(0, 5).map(item => ({ 
+          span: { text: item.title } 
+        }));
+      }
+      
+      return items.map(item => ({ 
+        div: { 
+          className: 'item',
+          text: item.description 
+        } 
+      }));
+    }
+  }
+}
+```
+
+### Async Children with Element Context
+```javascript
+{
+  div: {
+    children: async (element) => {
+      const userId = element.getAttribute('data-user-id');
+      const cacheKey = `user-${userId}`;
+      
+      // Check element for cached data to avoid duplicate requests
+      if (element.dataset.loaded === 'true') {
+        return getState(`cache.${cacheKey}`, []);
+      }
+      
+      try {
+        const userData = await fetchUserData(userId);
+        setState(`cache.${cacheKey}`, userData);
+        
+        // Mark element as loaded to prevent re-fetching
+        element.dataset.loaded = 'true';
+        
+        return userData.map(item => ({
+          div: { 
+            className: 'user-item',
+            text: item.name 
+          }
+        }));
+      } catch (error) {
+        console.error('Failed to load user data:', error);
+        return [{ div: { text: 'Failed to load data', className: 'error' } }];
+      }
+    }
+  }
+}
+```
+
+## Best Practices
+
+### ✅ Do
+- Use element parameters for context-aware logic
+- Check element existence: `element && element.property`
+- Leverage element attributes and properties
+- Let framework's change detection handle optimization
+- Use for form validation and responsive sizing
+- Cache async results using element dataset or state
+- Handle async errors gracefully in children functions
+
+### ❌ Don't
+- Rely on `element.children` in attribute functions (timing issue)
+- Perform expensive DOM operations in every reactive call
+- Mutate the element directly (use return values)
+- Store element references outside the function
+- Make duplicate async requests without caching
+- Ignore error handling in async children functions
+
+## Special Return Values
+
+### Style Objects
+```javascript
+style: (element) => {
+  return {
+    color: getState('theme.color'),
+    fontSize: `${getState('ui.scale')}px`
+  };
+}
+```
+
+### Conditional Values
+```javascript
+className: (element) => {
+  const newClass = getState('ui.class');
+  const isVisible = getState('ui.visible');
+  
+  // Framework handles change detection automatically
+  return isVisible ? newClass : 'hidden';
+}
+```
+
+## Async Children Considerations
+
+When using async children functions with element parameters, careful handling is essential to prevent issues:
+
+### Preventing Duplicate Requests
+```javascript
+{
+  div: {
+    'data-user-id': '123',
+    children: async (element) => {
+      const userId = element.getAttribute('data-user-id');
+      
+      // Use element dataset to track loading state
+      if (element.dataset.loading === 'true') {
+        return [{ div: { text: 'Loading...', className: 'loading' } }];
+      }
+      
+      if (element.dataset.loaded === 'true') {
+        // Return cached data from state
+        return getState(`users.${userId}.items`, []);
+      }
+      
+      element.dataset.loading = 'true';
+      
+      try {
+        const data = await fetchUserData(userId);
+        setState(`users.${userId}.items`, data);
+        element.dataset.loaded = 'true';
+        element.dataset.loading = 'false';
+        
+        return data.map(item => ({ span: { text: item.name } }));
+      } catch (error) {
+        element.dataset.loading = 'false';
+        element.dataset.error = 'true';
+        return [{ div: { text: 'Error loading data', className: 'error' } }];
+      }
+    }
+  }
+}
+```
+
+### Race Condition Handling
+```javascript
+{
+  div: {
+    children: async (element) => {
+      const requestId = Date.now().toString();
+      element.dataset.currentRequest = requestId;
+      
+      const data = await fetchData();
+      
+      // Check if this is still the current request
+      if (element.dataset.currentRequest !== requestId) {
+        return 'ignore'; // Another request has started
+      }
+      
+      return data.map(item => ({ div: { text: item.title } }));
+    }
+  }
+}
+```
+
+### Memory Cleanup
+```javascript
+{
+  div: {
+    children: async (element) => {
+      // Set up cleanup when element is removed
+      const cleanup = () => {
+        delete element.dataset.loading;
+        delete element.dataset.loaded;
+        // Cancel any pending requests if needed
+      };
+      
+      // Store cleanup function (framework will call on unmount)
+      element._jurisCleanup = cleanup;
+      
+      const data = await fetchData();
+      return data.map(item => ({ span: { text: item.name } }));
+    }
+  }
+}
+```
+
+For element state that depends on children, use state updates to trigger re-evaluation:
+
+```javascript
+{
+  div: {
+    children: [{ span: { text: 'child' } }],
+    className: (element) => {
+      const hasChildren = element.children.length > 0;
+      return hasChildren ? 'parent' : 'empty';
+    }
+  }
+}
+
+// Initially returns 'empty', but after state update:
+setState('trigger', Date.now()); // Forces re-evaluation
+// Now returns 'parent'
+```
+
+## Timing Considerations
+
+Element parameters work in all modern browsers. For SSR environments, always check element existence:
+
+```javascript
+className: (element) => {
+  const state = getState('some.path');
+  
+  // SSR-safe
+  if (!element) {
+    return `server-${state}`;
+  }
+  
+  // Client-side with element access
+  const elementType = element.tagName.toLowerCase();
+  return `${elementType}-${state}`;
+}
+```
+
+Element parameters unlock powerful context-aware reactive patterns while maintaining Juris's declarative approach.
 
 ---
 
