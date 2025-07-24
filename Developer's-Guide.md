@@ -1838,6 +1838,296 @@ className: (element) => {
 
 Element parameters unlock powerful context-aware reactive patterns while maintaining Juris's declarative approach.
 
+### CSS Extraction
+```javascript
+const app = new Juris({
+  cssExtraction: true // Enable automatic CSS extraction for performance
+});
+```
+
+When enabled, static styles are automatically extracted to CSS classes:
+```javascript
+// This component:
+{
+  div: {
+    style: {
+      padding: '16px',           // Static - extracted to CSS class
+      border: '1px solid #ccc',  // Static - extracted to CSS class  
+      color: () => getState('theme.color') // Dynamic - stays inline
+    }
+  }
+}
+
+// Becomes:
+// CSS: .j-div-abc123 { padding: 16px; border: 1px solid #ccc; }
+// HTML: <div class="j-div-abc123" style="color: blue;">
+```
+
+### Placeholder Configuration
+```javascript
+const app = new Juris({
+  // Global default placeholder for async content
+  defaultPlaceholder: {
+    className: 'app-loading',
+    text: 'Please wait...',
+    style: 'padding: 8px; background: #f5f5f5;'
+  },
+  
+  // Element-specific placeholders
+  placeholders: {
+    'user-profile': {
+      className: 'profile-loading',
+      text: 'Loading user data...',
+      style: 'background: linear-gradient(90deg, #f0f0f0 25%, transparent 37%, #f0f0f0 63%);'
+    }
+  }
+});
+
+// Runtime placeholder setup
+app.setupIndicators('element-id', {
+  className: 'custom-loading',
+  text: 'Custom loading text',
+  children: { div: { className: 'spinner' } }
+});
+```
+
+## Web Components
+
+### Creating Web Components
+```javascript
+// Single Web Component
+app.createWebComponent('user-card', (props, context) => ({
+  div: {
+    className: 'user-card',
+    children: [
+      { img: { src: props.avatar, alt: 'Avatar' } },
+      { h3: { text: props.name } },
+      { p: { text: props.email } },
+      { button: { 
+        text: props.following ? 'Unfollow' : 'Follow',
+        onclick: () => context.component.emit('follow-change', { 
+          userId: props.id,
+          following: !props.following 
+        })
+      }}
+    ]
+  }
+}), {
+  attributes: ['name', 'email', 'avatar', 'following'], // Observed attributes
+  shadowMode: 'open',                                   // Shadow DOM
+  styles: `
+    .user-card { 
+      padding: 16px; 
+      border: 1px solid #ccc; 
+      border-radius: 8px; 
+    }
+  `
+});
+
+// Multiple Web Components
+app.createWebComponents({
+  'data-table': {
+    component: (props, context) => ({ /* table component */ }),
+    options: {
+      attributes: ['data', 'columns'],
+      shadowMode: 'open'
+    }
+  },
+  'progress-bar': {
+    component: (props, context) => ({ /* progress component */ }),
+    options: {
+      attributes: ['value', 'max', 'color']
+    }
+  }
+});
+```
+
+### Web Component Usage
+```html
+<!-- Use as standard HTML -->
+<user-card 
+  name="John Doe" 
+  email="john@example.com" 
+  avatar="/avatar.jpg"
+  following="false">
+</user-card>
+```
+
+### Web Component Context
+```javascript
+const WebComponent = (props, context) => {
+  const { component } = context;
+  
+  // Web Component specific methods:
+  component.getState(key)           // Component-scoped state
+  component.setState(key, value)    // Component-scoped state
+  component.getAttribute(name)      // Get attribute value
+  component.setAttribute(name, val) // Set attribute value
+  component.emit(eventName, detail) // Emit custom event
+  component.getSlot(name)          // Get slotted content
+  component.getAllSlots()          // Get all slots
+  
+  return { div: { text: 'Web Component' } };
+};
+```
+
+## Enhanced Context API
+
+### Complete Context Reference
+```javascript
+const MyComponent = (props, context) => {
+  const {
+    // Core state (already documented)
+    getState, setState, subscribe,
+    
+    // Missing from docs:
+    subscribeExact,        // Non-hierarchical subscription
+    newState,              // Local component state
+    
+    // Utility methods not documented:
+    utils: {
+      objectToHtml,        // Convert VDOM to DOM element
+      setRenderMode,       // Change render mode
+      getRenderMode,       // Get current render mode  
+      isFineGrained,       // Check if fine-grained mode
+      isBatchMode          // Check if batch mode
+    },
+    
+    // Services and headless APIs (direct access)
+    // api, storage, NotificationManager, etc. (if configured)
+    
+  } = context;
+  
+  return { div: { text: 'Component' } };
+};
+```
+
+## Enhancement Options
+
+### Advanced Enhancement Configuration
+```javascript
+app.enhance(selector, definition, {
+  // Mutation observation
+  debounceMs: 100,               // Debounce DOM mutations
+  batchUpdates: true,            // Batch multiple updates
+  observeSubtree: true,          // Watch nested changes
+  observeChildList: true,        // Watch added/removed elements
+  observeNewElements: true,      // Auto-enhance new elements
+  
+  // Viewport awareness (performance optimization)
+  viewportAware: false,          // Use Intersection Observer
+  viewportMargin: '50px',        // Intersection margin
+  minimal: {                     // Minimal enhancement when off-screen
+    style: { height: '200px' },
+    className: 'placeholder'
+  },
+  
+  // Callbacks
+  onEnhanced: (element, context) => {
+    console.log('Element enhanced:', element);
+  }
+});
+```
+
+### Viewport-Aware Enhancement
+```javascript
+// Enhance elements only when visible (performance optimization)
+app.enhance('.expensive-widget', {
+  // Full enhancement when visible
+  className: 'widget-active',
+  children: () => getState('widgets.data', []).map(renderComplexWidget)
+}, {
+  viewportAware: true,
+  viewportMargin: '100px', // Start loading 100px before visible
+  minimal: {
+    // Minimal placeholder when not visible
+    style: { height: '200px', background: '#f0f0f0' },
+    text: 'Scroll to load widget'
+  }
+});
+```
+
+## Template System Extensions
+
+### Service Injection in Templates
+```html
+<template data-component="UserProfile" data-context="setState, getState, api, storage">
+<script>
+const user = () => getState('user', {});
+const updateUser = (field, value) => setState(`user.${field}`, value);
+const saveUser = async () => {
+  await api.post('/api/user', user());
+  storage.save('userBackup', user());
+};
+</script>
+<div class="profile">
+  <img src="{()=>user().avatar}" alt="Avatar" />
+  <h2>{()=>user().name}</h2>
+  <input value="{()=>user().email}" oninput="{(e)=>updateUser('email', e.target.value)}" />
+  <button onclick="{()=>saveUser()}">Save Profile</button>
+</div>
+</template>
+```
+
+The `data-context` attribute injects specified services and APIs into the template scope.
+
+## State Management Extensions
+
+### Non-Reactive State Access
+```javascript
+// Skip reactivity tracking for performance (3rd parameter)
+const value = getState('some.path', defaultValue, false); // No subscription created
+```
+
+### State Reset
+```javascript
+// Reset all state to initial values
+app.stateManager.reset();
+```
+
+### Exact Path Subscriptions
+```javascript
+// Subscribe only to exact path (not children)
+const unsubscribe = app.subscribeExact('user', (value, oldValue, path) => {
+  // Only triggers for exact 'user' path changes
+  // Not for 'user.name', 'user.email', etc.
+});
+```
+
+## Development Tools
+
+### Framework Statistics
+```javascript
+// Get framework statistics
+app.getEnhancementStats();    // Enhancement statistics
+app.getHeadlessStatus();      // Headless component status
+
+// Render mode utilities
+app.setRenderMode('batch');   // Change render mode
+app.getRenderMode();          // Get current mode
+app.isFineGrained();          // Check if fine-grained
+app.isBatchMode();            // Check if batch mode
+```
+
+### VDOM Utilities
+```javascript
+// Convert VDOM to DOM element
+const element = app.objectToHtml(vnode);
+
+// Available in context too
+const MyComponent = (props, { utils }) => {
+  const domElement = utils.objectToHtml({ div: { text: 'Hello' } });
+  return { div: { text: 'Component' } };
+};
+```
+
+### Framework Lifecycle
+```javascript
+// Framework cleanup
+app.cleanup();                // Manual cleanup
+app.destroy();                // Full framework destruction
+```
+
 ---
 
 ## Best Practices
