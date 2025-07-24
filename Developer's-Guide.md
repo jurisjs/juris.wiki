@@ -1,6 +1,6 @@
 # Juris Developer Reference Guide
 
-**Version 0.82.0** - The only Non-Blocking Reactive Framework for JavaScript
+**Version v0.88.0** - The only Non-Blocking Reactive Framework for JavaScript
 
 Developers are now enjoying coding with Juris with VSCode Snippets and IntelliSense: 
 [VSCode-Snippets](https://github.com/jurisjs/juris/wiki/%F0%9F%9A%80-Juris-VSCode-Snippets) | 
