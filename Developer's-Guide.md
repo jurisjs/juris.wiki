@@ -45,7 +45,7 @@ Follow these patterns religiously to build maintainable, performant Juris applic
 <!DOCTYPE html>
 <html>
 <head>
-  <script src="https://unpkg.com/juris@0.8.0/juris.js"></script>
+  <script src="https://unpkg.com/juris@0.88.2/juris.js"></script>
 </head>
 <body>
   <div id="app"></div>
