@@ -1968,7 +1968,7 @@ juris.createWebComponent('my-component', (props, context) => {
     attributes: ['initialValue']
 });
 ```
-### Web Component Usage
+### Web Component Usage in HTML
 ```html
 <!-- Use as standard HTML -->
 <user-card 
@@ -1978,6 +1978,151 @@ juris.createWebComponent('my-component', (props, context) => {
   following="false">
 </user-card>
 ```
+### Web Component Usage with child web component
+```html
+<my-component initialValue="1" id="myComponent">
+   <my-component2 />
+</my-component>
+```
+### Web Component Usage in Object VDOM
+```javascript
+
+// 1. Simple Web Component Usage
+{
+  'user-card': {
+    name: "John Doe",
+    email: "john@example.com", 
+    avatar: "/avatar.jpg",
+    following: "false"
+  }
+}
+
+// 2. Web Component with Reactive Props
+{
+  'user-card': {
+    name: () => getState('user.name', 'Anonymous'),
+    email: () => getState('user.email'),
+    avatar: () => getState('user.avatar', '/default.jpg'),
+    following: () => getState('user.isFollowing', false).toString()
+  }
+}
+
+// 3. Web Component with Child Web Components
+{
+  'my-component': {
+    initialValue: "1",
+    id: "myComponent",
+    children: [
+      {
+        'my-component2': {}
+      }
+    ]
+  }
+}
+
+// 4. Multiple Child Components
+{
+  'my-component': {
+    initialValue: "5",
+    children: [
+      {
+        'my-component2': { 
+          value: "child1" 
+        }
+      },
+      {
+        'my-component2': { 
+          value: "child2" 
+        }
+      }
+    ]
+  }
+}
+
+// 5. Web Component with Mixed Children (Web Components + Regular Elements)
+{
+  'my-component': {
+    initialValue: "10",
+    children: [
+      {
+        h3: { 
+          text: "Before Child Component" 
+        }
+      },
+      {
+        'my-component2': {
+          data: "some-data"
+        }
+      },
+      {
+        p: { 
+          text: "After Child Component" 
+        }
+      }
+    ]
+  }
+}
+
+// 6. Nested Web Components Structure
+{
+  'parent-component': {
+    title: "Parent",
+    children: [
+      {
+        'child-component': {
+          name: "Child 1",
+          children: [
+            {
+              'grandchild-component': {
+                value: "Grandchild"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+
+// 7. Web Component in a Layout
+{
+  div: {
+    className: "app-container",
+    children: [
+      {
+        header: {
+          children: [
+            {
+              'nav-component': {
+                items: JSON.stringify(['Home', 'About', 'Contact'])
+              }
+            }
+          ]
+        }
+      },
+      {
+        main: {
+          children: [
+            {
+              'user-card': {
+                name: "Alice Smith",
+                email: "alice@example.com"
+              }
+            },
+            {
+              'user-card': {
+                name: "Bob Jones", 
+                email: "bob@example.com"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
 
 ### Web Component Context
 ```javascript
