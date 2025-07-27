@@ -1941,7 +1941,33 @@ app.createWebComponents({
   }
 });
 ```
-
+// Web Components with child web components using `slots`
+```javascript
+juris.createWebComponent('my-component', (props, context) => {
+    const {getState, setState} = context;
+    
+    return {
+        div: {
+            children: [
+                {
+                    button: {
+                        text: () => 'Click Me: ' + getState('count', props.initialValue),
+                        onClick: () => {
+                            const count = getState('count', 0);
+                            setState('count', count + 1);
+                        }
+                    }
+                },
+                {
+                    slot: {} // This renders the children automatically
+                }
+            ]
+        }
+    };
+}, {
+    attributes: ['initialValue']
+});
+```
 ### Web Component Usage
 ```html
 <!-- Use as standard HTML -->
