@@ -348,6 +348,10 @@ app.setState('items', [...app.getState('items', []), newItem]);
 const unsubscribe = app.subscribe('user.name', (newValue, oldValue, path) => {
   console.log(`${path} changed from ${oldValue} to ${newValue}`);
 });
+//or
+const unsubscribe = app.subscribe('user.name', (newValue, oldValue, path) => {
+  console.log(`${path} changed from ${oldValue} to ${newValue}`);
+},false);
 
 // Subscribe to exact path only (no children)
 const unsubscribeExact = app.subscribeExact('user', (newValue, oldValue) => {
