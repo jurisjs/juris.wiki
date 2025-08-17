@@ -125,7 +125,7 @@ text: () => getState('user.name', 'Anonymous')
 children: () => getState('items', []).map(item => ({ li: { text: item.name } }))
 
 // Reactive attributes
-className: () => getState('isActive') ? 'active' : 'inactive'
+class: () => getState('isActive') ? 'active' : 'inactive'
 ```
 
 ### State Change Propagation
@@ -240,15 +240,6 @@ Juris uses a lean object syntax for virtual DOM:
   }//div
 }
 
-// Use CSS selectors only when you need specific classes/IDs
-{
-  'div.container': {
-    children: [
-      { 'h1#main-title': { text: 'Main Title' } },
-      { 'p.highlight': { text: 'Important content' } }
-    ]
-  }//div.container
-}
 
 // Reactive properties use functions
 {
@@ -394,7 +385,7 @@ const value = getState('some.path', defaultValue, false);
 app.registerComponent('MyButton', (props, context) => ({
   button: {
     text: props.label || 'Click me',
-    className: props.variant || 'default',
+    class: props.variant || 'default',
     onclick: props.onClick || (() => {})
   }//button
 }));
@@ -522,7 +513,7 @@ const StatefulComponent = (props, { newState }) => {
 ```javascript
 // Enhance existing DOM elements
 app.enhance('.my-button', {
-  className: () => getState('theme') === 'dark' ? 'btn-dark' : 'btn-light',
+  class: () => getState('theme') === 'dark' ? 'btn-dark' : 'btn-light',
   onclick: () => setState('clicks', getState('clicks', 0) + 1),
   text: () => `Clicked ${getState('clicks', 0)} times`
 });
@@ -588,7 +579,7 @@ app.enhance('.dashboard', {
   selectors: {
     '.metric': {
       text: () => getState('metrics.revenue', '$0'),
-      className: () => getState('metrics.trend') === 'up' ? 'positive' : 'negative'
+      class: () => getState('metrics.trend') === 'up' ? 'positive' : 'negative'
     },
     
     '.chart': (context) => ({
@@ -611,7 +602,7 @@ app.enhance('.dashboard', {
 // Selector enhancement with services and headless components
 app.enhance('.user-dashboard', {
   // Container-level enhancement
-  className: () => getState('user.role', 'guest'),
+  class: () => getState('user.role', 'guest'),
   
   selectors: {
     '.user-avatar': (context) => {
@@ -636,7 +627,7 @@ app.enhance('.user-dashboard', {
           const count = NotificationManager.getUnreadCount();
           return count > 0 ? count.toString() : '';
         },
-        className: () => NotificationManager.hasUnread() ? 'has-notifications' : '',
+        class: () => NotificationManager.hasUnread() ? 'has-notifications' : '',
         onclick: () => NotificationManager.markAllAsRead()
       };
     },
@@ -650,7 +641,7 @@ app.enhance('.user-dashboard', {
           return status === 'syncing' ? 'Syncing...' : 
                  status === 'error' ? 'Sync Failed' : 'Synced';
         },
-        className: () => `sync-${SyncManager.getStatus()}`,
+        class: () => `sync-${SyncManager.getStatus()}`,
         onclick: () => SyncManager.forceSync()
       };
     },
@@ -885,7 +876,7 @@ const AsyncComponent = (props, context) => ({
 // Mixed sync/async props
 {
   div: {
-    className: 'container', // sync
+    class: 'container', // sync
     text: () => getState('title'), // reactive
     style: fetchUserTheme(), // async promise
     children: [
@@ -1077,7 +1068,7 @@ children: () => getState('items', []).map(renderItem)
 // Use "ignore" pattern for structural optimization
 app.registerComponent('ListItem', (props, { getState }) => ({
   li: {
-    className: () => getState(`items.${props.itemId}.status`, 'active'),
+    class: () => getState(`items.${props.itemId}.status`, 'active'),
     children: [
       { span: { text: () => getState(`items.${props.itemId}.name`, '') } },
       { small: { text: () => getState(`items.${props.itemId}.updatedAt`, '') } }
@@ -1321,7 +1312,7 @@ const Modal = (props, { components }) => {
   
   return {
     div: {
-      className: () => modalManager.isOpen(props.id) ? 'modal open' : 'modal',
+      class: () => modalManager.isOpen(props.id) ? 'modal open' : 'modal',
       onclick: (e) => {
         if (e.target === e.currentTarget) {
           modalManager.close(props.id);
@@ -1329,10 +1320,10 @@ const Modal = (props, { components }) => {
       },
       children: () => modalManager.isOpen(props.id) ? [
         { div: {
-          className: 'modal-content',
+          class: 'modal-content',
           children: [
             { button: {
-              className: 'close',
+              class: 'close',
               text: '×',
               onclick: () => modalManager.close(props.id)
             } },
@@ -1399,7 +1390,7 @@ const UserList = (props, { components }) => {
         
         if (dataFetcher.getError('users')) {
           return [{ div: { 
-            className: 'error',
+            class: 'error',
             text: `Error: ${dataFetcher.getError('users')}`
           } }];
         }
@@ -1408,7 +1399,7 @@ const UserList = (props, { components }) => {
         return users.map(user => ({
           div: {
             key: user.id,
-            className: 'user-card',
+            class: 'user-card',
             children: [
               { h3: { text: user.name } },
               { p: { text: user.email } }
@@ -1505,7 +1496,7 @@ Juris reactive functions receive the DOM element instance as their first paramet
 ```javascript
 {
   div: {
-    className: (element) => {
+    class: (element) => {
       // element is the actual DOM element
       const hasChildren = element.children.length > 0;
       return hasChildren ? 'parent' : 'empty';
@@ -1518,12 +1509,12 @@ Juris reactive functions receive the DOM element instance as their first paramet
 
 ### Without Element Parameter (Legacy)
 ```javascript
-className: () => getState('some.path')
+class: () => getState('some.path')
 ```
 
 ### With Element Parameter (Recommended)
 ```javascript
-className: (element) => {
+class: (element) => {
   const state = getState('some.path');
   const elementContext = element.getAttribute('data-type');
   return `${elementContext}-${state}`;
@@ -1535,14 +1526,14 @@ className: (element) => {
 Understanding when reactive functions execute is crucial:
 
 1. **Element creation**: `document.createElement(tagName)`
-2. **Attributes processed**: `className`, `style`, `data-*`, etc.
+2. **Attributes processed**: `class`, `style`, `data-*`, etc.
 3. **Children added**: `children` property processed last
 
 ```javascript
 {
   div: {
     // Runs BEFORE children are added
-    className: (element) => {
+    class: (element) => {
       console.log(element.children.length); // Always 0
       return 'container';
     },
@@ -1562,7 +1553,7 @@ Understanding when reactive functions execute is crucial:
 ```javascript
 {
   input: {
-    className: (element) => {
+    class: (element) => {
       const value = getState('form.email');
       const isRequired = element.hasAttribute('required');
       const inputType = element.type;
@@ -1633,7 +1624,7 @@ Understanding when reactive functions execute is crucial:
       
       return items.map(item => ({ 
         div: { 
-          className: 'item',
+          class: 'item',
           text: item.description 
         } 
       }));
@@ -1664,13 +1655,13 @@ Understanding when reactive functions execute is crucial:
         
         return userData.map(item => ({
           div: { 
-            className: 'user-item',
+            class: 'user-item',
             text: item.name 
           }
         }));
       } catch (error) {
         console.error('Failed to load user data:', error);
-        return [{ div: { text: 'Failed to load data', className: 'error' } }];
+        return [{ div: { text: 'Failed to load data', class: 'error' } }];
       }
     }
   }
@@ -1710,7 +1701,7 @@ style: (element) => {
 
 ### Conditional Values
 ```javascript
-className: (element) => {
+class: (element) => {
   const newClass = getState('ui.class');
   const isVisible = getState('ui.visible');
   
@@ -1733,7 +1724,7 @@ When using async children functions with element parameters, careful handling is
       
       // Use element dataset to track loading state
       if (element.dataset.loading === 'true') {
-        return [{ div: { text: 'Loading...', className: 'loading' } }];
+        return [{ div: { text: 'Loading...', class: 'loading' } }];
       }
       
       if (element.dataset.loaded === 'true') {
@@ -1753,7 +1744,7 @@ When using async children functions with element parameters, careful handling is
       } catch (error) {
         element.dataset.loading = 'false';
         element.dataset.error = 'true';
-        return [{ div: { text: 'Error loading data', className: 'error' } }];
+        return [{ div: { text: 'Error loading data', class: 'error' } }];
       }
     }
   }
@@ -1809,7 +1800,7 @@ For element state that depends on children, use state updates to trigger re-eval
 {
   div: {
     children: [{ span: { text: 'child' } }],
-    className: (element) => {
+    class: (element) => {
       const hasChildren = element.children.length > 0;
       return hasChildren ? 'parent' : 'empty';
     }
@@ -1826,7 +1817,7 @@ setState('trigger', Date.now()); // Forces re-evaluation
 Element parameters work in all modern browsers. For SSR environments, always check element existence:
 
 ```javascript
-className: (element) => {
+class: (element) => {
   const state = getState('some.path');
   
   // SSR-safe
@@ -1872,7 +1863,7 @@ When enabled, static styles are automatically extracted to CSS classes:
 const app = new Juris({
   // Global default placeholder for async content
   defaultPlaceholder: {
-    className: 'app-loading',
+    class: 'app-loading',
     text: 'Please wait...',
     style: 'padding: 8px; background: #f5f5f5;'
   },
@@ -1880,7 +1871,7 @@ const app = new Juris({
   // Element-specific placeholders
   placeholders: {
     'user-profile': {
-      className: 'profile-loading',
+      class: 'profile-loading',
       text: 'Loading user data...',
       style: 'background: linear-gradient(90deg, #f0f0f0 25%, transparent 37%, #f0f0f0 63%);'
     }
@@ -1889,9 +1880,9 @@ const app = new Juris({
 
 // Runtime placeholder setup
 app.setupIndicators('element-id', {
-  className: 'custom-loading',
+  class: 'custom-loading',
   text: 'Custom loading text',
-  children: { div: { className: 'spinner' } }
+  children: { div: { class: 'spinner' } }
 });
 ```
 
@@ -1902,7 +1893,7 @@ app.setupIndicators('element-id', {
 // Single Web Component
 app.createWebComponent('user-card', (props, context) => ({
   div: {
-    className: 'user-card',
+    class: 'user-card',
     children: [
       { img: { src: props.avatar, alt: 'Avatar' } },
       { h3: { text: props.name } },
@@ -2091,7 +2082,7 @@ juris.createWebComponent('my-component', (props, context) => {
 // 7. Web Component in a Layout
 {
   div: {
-    className: "app-container",
+    class: "app-container",
     children: [
       {
         header: {
@@ -2194,7 +2185,7 @@ app.enhance(selector, definition, {
   viewportMargin: '50px',        // Intersection margin
   minimal: {                     // Minimal enhancement when off-screen
     style: { height: '200px' },
-    className: 'placeholder'
+    class: 'placeholder'
   },
   
   // Callbacks
@@ -2209,7 +2200,7 @@ app.enhance(selector, definition, {
 // Enhance elements only when visible (performance optimization)
 app.enhance('.expensive-widget', {
   // Full enhancement when visible
-  className: 'widget-active',
+  class: 'widget-active',
   children: () => getState('widgets.data', []).map(renderComplexWidget)
 }, {
   viewportAware: true,
