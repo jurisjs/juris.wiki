@@ -2143,28 +2143,89 @@ const WebComponent = (props, context) => {
 ```javascript
 const MyComponent = (props, context) => {
   const {
-    // Core state (already documented)
-    getState, setState, subscribe,
+    // Core State Management
+    getState,              // Get state value with optional tracking
+    setState,              // Set state value with optional context
+    subscribe,             // Hierarchical subscription to state changes
+    subscribeExact,        // Non-hierarchical subscription (exact path only)
+    executeBatch,          // Execute multiple state changes in a batch
     
-    // Missing from docs:
-    subscribeExact,        // Non-hierarchical subscription
-    newState,              // Local component state
+    // Component-Specific State
+    newState,              // Create local component state [getter, setter]
     
-    // Utility methods not documented:
-    utils: {
-      objectToHtml,        // Convert VDOM to DOM element
-      setRenderMode,       // Change render mode
-      getRenderMode,       // Get current render mode  
-      isFineGrained,       // Check if fine-grained mode
-      isBatchMode          // Check if batch mode
+    // Component Management
+    components: {
+      register,            // Register new component
+      registerHeadless,    // Register headless component
+      get,                 // Get component function by name
+      getHeadless,         // Get headless component instance
+      initHeadless,        // Initialize headless component
+      reinitHeadless,      // Reinitialize headless component
+      getComponentAPI,     // Get component's public API
+      getComponentElement, // Get component's DOM element
+      getNamedComponents,  // Get all named components
+      getHeadlessAPI,      // Get headless component API
+      getAllHeadlessAPIs,  // Get all headless APIs
     },
     
-    // Services and headless APIs (direct access)
-    // api, storage, NotificationManager, etc. (if configured)
+    // Utility Methods
+    utils: {
+      render,              // Render to container
+      cleanup,             // Cleanup framework resources
+      forceRender,         // Force immediate re-render
+      objectToHtml,        // Convert VDOM to DOM element
+      setRenderMode,       // Change render mode (fine-grained/batch)
+      getRenderMode,       // Get current render mode
+      isFineGrained,       // Check if fine-grained mode
+      isBatchMode,         // Check if batch mode
+      getHeadlessStatus,   // Get headless components status
+    },
+    
+    // Direct Methods (also available at root level)
+    objectToHtml,          // Convert VDOM to DOM element
+    setupIndicators,       // Setup async loading indicators
+    
+    // Framework References
+    juris,                 // Full Juris instance reference
+    element,               // Current element (if provided)
+    
+    // Environment Detection
+    isSSR,                 // True if server-side rendering
+    
+    // Headless Component Context
+    headless,              // Headless manager context
+    
+    // Services (if configured - direct access)
+    services,              // Services object
+    // Individual services spread at root level:
+    // api, storage, NotificationManager, etc.
+    
+    // Headless APIs (if configured - direct access)
+    // Individual headless APIs spread at root level
+    
+    // Logging System
+    logger: {
+      log,                 // General logging
+      lwarn,               // Warning logger
+      error,               // Error logger  
+      info,                // Info logger
+      debug,               // Debug logger
+      subscribe,           // Subscribe to log events
+      unsubscribe,         // Unsubscribe from log events
+    }
     
   } = context;
   
-  return { div: { text: 'Component' } };
+  // Example usage:
+  const [localCount, setLocalCount] = newState('count', 0);
+  const globalUser = getState('user.name', 'Guest');
+  
+  return { 
+    div: { 
+      class: 'my-component',
+      text: `Hello ${globalUser}, local count: ${localCount()}` 
+    } 
+  };
 };
 ```
 
@@ -2293,7 +2354,94 @@ const MyComponent = (props, { utils }) => {
 app.cleanup();                // Manual cleanup
 app.destroy();                // Full framework destruction
 ```
+**Reactive Arrays Developer Guide**
 
+## Array of Reactive Anonymous Functions
+
+Juris supports reactive anonymous functions in `layout: []`, component return arrays, and `children` arrays.
+
+### 1. Layout Array
+
+```javascript
+const juris = new Juris({
+  layout: [
+    { div: { text: 'Header' } },
+    () => ({ div: { text: `User: ${juris.getState('user.name', 'Guest')}` } }),
+    () => juris.getState('notifications', []).map(n => ({ div: { text: n.message } }))
+  ]
+});
+```
+
+### 2. Component Return Array
+
+```javascript
+const TodoList = (props, { getState, setState }) => [
+  { h2: { text: 'Todos' } },
+  () => getState('todos', []).map(todo => ({
+    div: { 
+      key: todo.id,
+      text: todo.text,
+      onclick: () => setState(`todos.${todo.id}.done`, !todo.done)
+    }
+  })),
+  () => ({ div: { text: `Total: ${getState('todos', []).length}` } })
+];
+```
+
+### 3. Children Array
+
+```javascript
+const Dashboard = (props, { getState }) => ({
+  div: {
+    children: [
+      { nav: { text: 'Navigation' } },
+      () => {
+        const route = getState('route', 'home');
+        return route === 'home' 
+          ? { div: { text: 'Home Page' } }
+          : { div: { text: 'Other Page' } };
+      },
+      () => getState('alerts', []).map(alert => ({ div: { text: alert } }))
+    ]
+  }
+});
+```
+
+### 4. Component Render Method
+```javascript
+const ReactiveComponent = (props, { getState, setState }) => ({
+  render: () => [
+    { h3: { text: 'Reactive Render' } },
+    () => ({ div: { text: `Status: ${getState('status', 'idle')}` } }),
+    () => getState('items', []).map(item => ({ 
+      div: { key: item.id, text: item.name } 
+    }))
+  ]
+});
+
+// With lifecycle hooks
+const LifecycleComponent = (props, { getState }) => ({
+  hooks: {
+    onMount: () => console.log('Component mounted'),
+    onUpdate: (oldProps, newProps) => console.log('Updated'),
+    onUnmount: () => console.log('Unmounting')
+  },
+  render: () => [
+    { div: { text: 'Mounted component' } },
+    () => ({ div: { text: `Time: ${getState('currentTime')}` } })
+  ]
+});
+
+```
+
+
+
+### Key Features:
+- **Auto-tracking**: Functions re-render when accessed state changes
+- **Async support**: Return Promises for loading states  
+- **Mixed content**: Combine static elements with reactive functions
+- **Conditional**: Return `null` to hide elements
+- **Performance**: Use `getState(path, default, false)` to skip tracking
 ---
 
 ## Best Practices
