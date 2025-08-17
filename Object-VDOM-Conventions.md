@@ -35,7 +35,7 @@ Following Juris Object VDOM conventions ensures an **enjoyable first experience*
 ```javascript
 return {
   div: {
-    className: 'main', //note: static and short should be inline
+    class: 'main', //note: static and short should be inline
     text: () => getState('reactive.text.value', 'Hello'), //note: reactive, should be new line
     style: { color: 'red', border: 'solid 1px blue' }, //note: still okay if in-line
     children: [
@@ -69,7 +69,7 @@ return {
 
 ### **Static Properties (Inline)**
 ```javascript
-{ div: { className: 'container', id: 'main', tabIndex: 0 } }
+{ div: { class: 'container', id: 'main', tabIndex: 0 } }
 { button: { type: 'submit', disabled: true, text: 'Save' } }
 { input: { type: 'email', required: true, placeholder: 'Enter email' } }
 ```
@@ -78,7 +78,7 @@ return {
 ```javascript
 { div: {
   text: () => getState('user.name', 'Anonymous'),
-  className: () => `status ${getState('user.online', false) ? 'online' : 'offline'}`,
+  class: () => `status ${getState('user.online', false) ? 'online' : 'offline'}`,
   style: () => ({ color: getState('theme.color', 'black') })
 }}
 ```
@@ -86,7 +86,7 @@ return {
 ### **Mixed Properties**
 ```javascript
 { button: {
-  type: 'button', className: 'action-btn', //static inline
+  type: 'button', class: 'action-btn', //static inline
   disabled: () => getState('form.saving', false), //reactive new line
   text: () => getState('form.saving', false) ? 'Saving...' : 'Save', //reactive new line
   onclick: () => handleSave()
@@ -100,7 +100,7 @@ return {
 ### **Simple Children**
 ```javascript
 { div: {
-  className: 'container',
+  class: 'container',
   children: [
     { h1: { text: 'Title' } },
     { p: { text: 'Description' } },
@@ -112,10 +112,10 @@ return {
 ### **Complex Nested Structure**
 ```javascript
 { div: {
-  className: 'layout',
+  class: 'layout',
   children: [
     { header: {
-      className: 'app-header',
+      class: 'app-header',
       children: [
         { h1: { text: 'App Name' } },
         { nav: {
@@ -127,7 +127,7 @@ return {
       ]
     }}, //header.app-header
     { main: {
-      className: 'content',
+      class: 'content',
       children: [
         { section: {
           children: [
@@ -138,7 +138,7 @@ return {
       ]
     }}, //main.content
     { footer: {
-      className: 'app-footer',
+      class: 'app-footer',
       text: '© 2024 App Name'
     }} //footer.app-footer
   ]
@@ -179,7 +179,7 @@ return {
 ### **Reactive Styling**
 ```javascript
 { div: {
-  className: 'status-indicator',
+  class: 'status-indicator',
   style: () => ({
     backgroundColor: getState('system.status', 'unknown') === 'ok' ? 'green' : 'red',
     opacity: getState('ui.visible', true) ? 1 : 0.5
@@ -216,14 +216,14 @@ return {
 ### **Form Structure**
 ```javascript
 { form: {
-  className: 'user-form',
+  class: 'user-form',
   onsubmit: (e) => handleSubmit(e),
   children: [
     { fieldset: {
       children: [
         { legend: { text: 'User Information' } },
         { div: {
-          className: 'form-row',
+          class: 'form-row',
           children: [
             { label: { htmlFor: 'username', text: 'Username:' } },
             { input: {
@@ -234,7 +234,7 @@ return {
           ]
         }}, //div.form-row
         { div: {
-          className: 'form-actions',
+          class: 'form-actions',
           children: [
             { button: { type: 'submit', text: 'Save' } },
             { button: { type: 'reset', text: 'Reset' } }
@@ -253,7 +253,7 @@ return {
 ### **Table Structure**
 ```javascript
 { table: {
-  className: 'data-grid',
+  class: 'data-grid',
   children: [
     { thead: {
       children: [
@@ -274,7 +274,7 @@ return {
           children: [
             { td: { text: user.name } },
             { td: {
-              className: () => `status ${getState(`users.${user.id}.status`, 'inactive')}`,
+              class: () => `status ${getState(`users.${user.id}.status`, 'inactive')}`,
               text: () => getState(`users.${user.id}.status`, 'inactive')
             }},
             { td: {
@@ -301,14 +301,14 @@ const UserCard = (props, context) => {
   
   return {
     div: {
-      className: 'user-card',
+      class: 'user-card',
       children: [
         { img: {
           src: () => getState(`users.${props.userId}.avatar`, '/default-avatar.png'),
           alt: 'User Avatar'
         }},
         { div: {
-          className: 'user-info',
+          class: 'user-info',
           children: [
             { h3: {
               text: () => getState(`users.${props.userId}.name`, 'Unknown')
@@ -358,7 +358,7 @@ juris.registerComponent('UserCard', UserCard);
 ## Common Patterns Summary
 
 ### **Inline (Same Line)**
-- Static short properties: `className: 'btn'`
+- Static short properties: `class: 'btn'`
 - Static attributes: `type: 'text', required: true`
 - Simple static objects: `style: { color: 'red' }`
 
