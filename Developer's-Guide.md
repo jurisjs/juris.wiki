@@ -482,6 +482,33 @@ const LifecycleComponent = (props, context) => {
 };
 ```
 
+### Singleton Component
+```javascript
+const TodoManager = (props, context) => {
+  const [getTodos, setTodos] = context.newState('todos', []);
+  
+  return {
+    render: () => [
+      () => getTodos().map(todo => ({ div: { text: todo.text } }))
+    ],
+    api: {
+      add: (text) => setTodos([...getTodos(), { id: Date.now(), text }]),
+      clear: () => setTodos([]),
+      getCount: () => getTodos().length
+    }
+  };
+};
+
+const Dashboard = (props, { components }) => ({
+  render: () => [
+    () => ({ div: { text: `Todos: ${components.getComponentAPI('TodoManager')?.getCount() || 0}` } }),
+    { button: { text: 'Add Todo', onClick: () => components.getComponentAPI('TodoManager').add('New task') }},
+    { button: { text: 'Clear All', onClick: () => components.getComponentAPI('TodoManager').clear() }}
+  ]
+});
+```
+
+
 ### Local Component State
 
 ```javascript
@@ -2433,9 +2460,6 @@ const LifecycleComponent = (props, { getState }) => ({
 });
 
 ```
-
-
-
 ### Key Features:
 - **Auto-tracking**: Functions re-render when accessed state changes
 - **Async support**: Return Promises for loading states  
@@ -2443,6 +2467,120 @@ const LifecycleComponent = (props, { getState }) => ({
 - **Conditional**: Return `null` to hide elements
 - **Performance**: Use `getState(path, default, false)` to skip tracking
 ---
+
+**ARM API Developer Guide**
+
+## Enhanced Event Management with Context Access
+
+The `arm()` API attaches event handlers to DOM elements, `window`, `document`, `body`, or any event target with full Juris context access.
+
+### Basic Element Usage
+
+```javascript
+const button = document.querySelector('#btn');
+juris.arm(button, ({ getState, setState }) => ({
+  onclick: () => setState('count', getState('count', 0) + 1),
+  onmouseenter: () => setState('hovered', true)
+}));
+```
+
+### Window Events
+
+```javascript
+juris.arm(window, ({ getState, setState }) => ({
+  onresize: () => setState('windowWidth', window.innerWidth),
+  onscroll: () => setState('scrollY', window.scrollY),
+  onbeforeunload: (e) => {
+    if (getState('hasUnsavedChanges')) {
+      e.returnValue = 'You have unsaved changes';
+    }
+  }
+}));
+```
+
+### Document Events
+
+```javascript
+juris.arm(document, ({ setState, logger }) => ({
+  onkeydown: (e) => {
+    if (e.ctrlKey && e.key === 's') {
+      e.preventDefault();
+      setState('saveTriggered', true);
+      logger.info('Save shortcut pressed');
+    }
+  },
+  onclick: (e) => setState('lastClickTarget', e.target.tagName)
+}));
+```
+
+### Body Events
+
+```javascript
+juris.arm(document.body, ({ getState, setState }) => ({
+  'on-dragover': (e) => {
+    e.preventDefault();
+    setState('isDragOver', true);
+  },
+  'on-drop': (e) => {
+    e.preventDefault();
+    setState('isDragOver', false);
+    setState('droppedFiles', Array.from(e.dataTransfer.files));
+  }
+}));
+```
+
+### Event Name Formats
+
+```javascript
+juris.arm(element, (context) => ({
+  onclick: (e) => {},        // Standard
+  'on-keydown': (e) => {},   // Dash format
+  'on:focus': (e) => {}      // Colon format
+}));
+```
+
+### Testing Support
+
+```javascript
+const armed = juris.arm(button, ({ setState }) => ({
+  onclick: () => setState('clicked', true)
+}));
+
+// Test utilities
+console.log(armed.events);           // List registered events
+armed.trigger('onclick');            // Manually trigger event
+armed.cleanup();                     // Remove all listeners
+```
+
+### Advanced Context
+
+```javascript
+juris.arm(form, ({ getState, setState, services, executeBatch }) => ({
+  onsubmit: async (e) => {
+    e.preventDefault();
+    executeBatch(() => {
+      setState('loading', true);
+      setState('errors', null);
+    });
+    
+    try {
+      await services.api.save(new FormData(e.target));
+      setState('saved', true);
+    } catch (error) {
+      setState('errors', error.message);
+    } finally {
+      setState('loading', false);
+    }
+  }
+}));
+```
+
+### Key Features:
+- **Any Event Target**: Elements, `window`, `document`, `body`
+- **Full Context**: State, services, components, logger access
+- **Event Formats**: `onclick`, `on-click`, `on:click`
+- **Testing**: Built-in `trigger()` and `cleanup()` methods
+- **Batching**: Use `executeBatch()` for multiple state updates
 
 ## Best Practices
 
