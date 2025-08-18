@@ -867,14 +867,6 @@ const app = new Juris({
       }),
       options: { autoInit: true }
     },
-    
-    // Simple function (no auto-init)
-    CacheManager: (props, context) => ({
-      api: {
-        set: (key, value) => context.setState(`cache.${key}`, value),
-        get: (key) => context.getState(`cache.${key}`)
-      }
-    })
   }
 });
 ```
