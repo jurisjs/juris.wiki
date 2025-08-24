@@ -4,14 +4,14 @@ A powerful, intuitive reactive state management system for Juris applications. F
 
 ## Table of Contents
 
-1. [[Quick Setup](#quick-setup)](#quick-setup)
-2. [[Core Concepts](#core-concepts)](#core-concepts)
-3. [[Usage Patterns](#usage-patterns)](#usage-patterns)
-4. [[Reactivity](#reactivity)](#reactivity)
-5. [[Advanced Features](#advanced-features)](#advanced-features)
-6. [[Best Practices](#best-practices)](#best-practices)
-7. [[API Reference](#api-reference)](#api-reference)
-8. [[Complete Examples](#complete-examples)](#complete-examples)
+1. [Quick Setup](#quick-setup)
+2. [Core Concepts](#core-concepts)
+3. [Usage Patterns](#usage-patterns)
+4. [Reactivity](#reactivity)
+5. [Advanced Features](#advanced-features)
+6. [Best Practices](#best-practices)
+7. [API Reference](#api-reference)
+8. [Complete Examples](#complete-examples)
 
 ## Quick Setup
 
