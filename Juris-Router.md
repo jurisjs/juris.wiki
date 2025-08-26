@@ -1,325 +1,413 @@
-A powerful, reactive URL router designed for the Juris framework. This router provides comprehensive URL management with reactive state integration, multiple routing modes, and advanced features like route guards and parameter parsing.
+**Advanced Routing for the Juris Reactive Framework**
+
+A sophisticated headless router component that delivers enterprise-grade URL management with deep reactive state integration. Designed for the Juris framework's "Object-First Architecture" with zero-build deployment and AI collaboration readiness.
 
 ## Features
 
-- **Multiple Routing Modes**: Hash, History, and Memory routing
-- **Reactive State Integration**: Automatic synchronization with Juris state management
-- **Route Guards**: Global and route-specific navigation guards
-- **Advanced URL Parsing**: Query parameters, route parameters, and path segments
-- **Performance Optimized**: Debouncing, caching, and duplicate navigation prevention
-- **Scroll Position Management**: Preserve and restore scroll positions
-- **Flexible Configuration**: Extensive configuration options with sensible defaults
+- **Headless Architecture**: Pure state-driven routing without UI dependencies
+- **Reactive State Integration**: Automatic synchronization with Juris's reactive state system
+- **Multiple Routing Modes**: Hash, History API, and Memory routing
+- **Advanced URL Parsing**: Query parameters, route parameters, and intelligent path segments
+- **Route Guards System**: Global and route-specific navigation protection
+- **Performance Optimized**: Built-in debouncing, caching, and duplicate prevention
+- **Scroll Position Management**: Automatic preservation and restoration
+- **Temporal Independence**: Component-agnostic routing that works with any UI pattern
+- **Progressive Enhancement Ready**: Enhance existing applications without breaking changes
+- **AI Collaboration Ready**: Designed for seamless AI-assisted development
 
 ## Installation
 
-The router is designed as a headless component for the Juris framework. Ensure you have Juris and HeadlessManager available.
+### CDN (Instant Deployment)
+
+```html
+<!-- Core Juris Framework -->
+<script src="https://unpkg.com/juris@0.9.0/juris.js"></script>
+<!-- Headless Component Support -->
+<script src="https://unpkg.com/juris@0.9.0/juris-headless.js"></script>
+<!-- Router Component -->
+<script src="https://unpkg.com/juris@0.9.0/headless/juris-router.js"></script>
+```
+
+### NPM Installation
+
+```bash
+npm install juris@0.9.0
+```
 
 ```javascript
-// Register the router as a headless component
-juris.registerHeadlessComponent('router', Router, {
-    config: {
-        // Router configuration
-    }
+import { Juris } from 'juris/juris';
+import { HeadlessManager } from 'juris/juris-headless';
+import { Router } from 'juris/headless/juris-router';
+```
+
+## Quick Start
+
+### Basic Router Setup
+
+```javascript
+const juris = new Juris({
+    logLevel: 'warn',
+    features: {
+        headless: HeadlessManager
+    },
+    headlessComponents: {
+        router: {
+            fn: Router,
+            options: {
+                autoInit: true,
+                config: {
+                    mode: 'hash',
+                    routes: {
+                        '/': { name: 'Home' },
+                        '/products': { name: 'Products' },
+                        '/users/:id': { name: 'User Profile' },
+                        '/404': { name: 'Not Found' }
+                    },
+                    defaultRoute: '/',
+                    notFoundRoute: '/404'
+                }
+            }
+        }
+    },
+    states: {
+        currentUser: null,
+        products: []
+    },
+    layout: { AppLayout: {} }
 });
 
-// Initialize the router
-const routerInstance = juris.initializeHeadlessComponent('router');
+// Access router API
+const router = juris.getHeadlessAPI('router');
 ```
 
-## Basic Usage
-
-### Simple Hash Router Setup
+### Object-First Component Integration
 
 ```javascript
-const routerConfig = {
-    mode: 'hash',
-    defaultRoute: '/',
-    routes: {
-        '/': { component: 'HomePage' },
-        '/about': { component: 'AboutPage' },
-        '/users/:id': { component: 'UserProfile' }
-    }
-};
-
-juris.registerHeadlessComponent('router', Router, { config: routerConfig });
-const router = juris.initializeHeadlessComponent('router');
-```
-
-### Navigation
-
-```javascript
-// Navigate to a route
-router.api.navigate('/about');
-
-// Navigate with parameters
-router.api.navigate('/users/123');
-
-// Replace current route
-router.api.replace('/login');
-
-// Browser navigation
-router.api.back();
-router.api.forward();
-router.api.go(-2); // Go back 2 steps
-```
-
-### Accessing Route Data
-
-```javascript
-// Get current path
-const currentPath = router.api.getCurrentPath();
-
-// Get route parameters
-const params = router.api.getParams(); // { id: '123' }
-
-// Get query parameters
-const query = router.api.getQuery(); // { tab: 'profile', sort: 'asc' }
-
-// Get path segments
-const segments = router.api.getSegments();
-// { full: '/users/123/profile', parts: ['users', '123', 'profile'], base: 'users', sub: '123' }
-```
-
-## Configuration Options
-
-### Core Configuration
-
-```javascript
-const config = {
-    // State management
-    statePath: 'url',                    // Base path in state where URL data is stored
-    stateStructure: {
-        path: 'path',                    // Key for current path
-        segments: 'segments',            // Key for parsed segments
-        params: 'params',                // Key for URL parameters
-        query: 'query',                  // Key for query string
-        hash: 'hash'                     // Key for hash fragment
-    },
-
-    // URL handling
-    mode: 'hash',                        // 'hash' | 'history' | 'memory'
-    basePath: '',                        // Base path for history mode
-    caseSensitive: false,                // Case sensitive route matching
-    trailingSlash: 'ignore',             // 'strict' | 'ignore' | 'redirect'
-
-    // Route configuration
-    routes: {},                          // Route definitions
-    defaultRoute: '/',                   // Default route when none matches
-    notFoundRoute: '/404',               // Route for 404 handling
-
-    // Performance options
-    debounceMs: 0,                       // Debounce URL changes
-    preventDuplicates: true,             // Prevent duplicate navigation
-    preserveScrollPosition: false,       // Restore scroll position
-    
-    // Debug options
-    debug: false,                        // Enable debug logging
-    logPrefix: '🧭'                     // Prefix for log messages
+// Reactive navigation component using Juris's Object-First Architecture
+const Navigation = (props, { getState }) => {
+    return {
+        nav: {
+            class: 'main-nav',
+            children: [
+                {
+                    a: {
+                        href: '#/',
+                        class: () => router.isActive('/') ? 'nav-link active' : 'nav-link',
+                        onclick: (e) => {
+                            e.preventDefault();
+                            router.navigate('/');
+                        },
+                        text: 'Home'
+                    }
+                },
+                {
+                    a: {
+                        href: '#/products',
+                        class: () => router.isActive('/products') ? 'nav-link active' : 'nav-link',
+                        onclick: (e) => {
+                            e.preventDefault();
+                            router.navigate('/products');
+                        },
+                        text: 'Products'
+                    }
+                }
+            ]
+        }
+    };
 };
 ```
 
-### Routing Modes
+## Routing Modes
 
-#### Hash Mode (Default)
+### Hash Mode (Default)
+Perfect for static hosting and maximum compatibility:
+
 ```javascript
 {
     mode: 'hash'
-    // URLs: example.com/#/about, example.com/#/users/123
+    // URLs: example.com/#/, example.com/#/products
 }
 ```
 
-#### History Mode
+### History Mode
+For modern applications with server-side routing support:
+
 ```javascript
 {
     mode: 'history',
-    basePath: '/app'  // Optional base path
-    // URLs: example.com/app/about, example.com/app/users/123
+    basePath: '/app'
+    // URLs: example.com/app/, example.com/app/products
 }
 ```
 
-#### Memory Mode
+### Memory Mode
+Ideal for testing and server-side rendering:
+
 ```javascript
 {
     mode: 'memory'
-    // For testing or server-side rendering
+    // In-memory routing without URL changes
 }
 ```
 
-## Route Definitions
+## Reactive State Integration
 
-### Basic Routes
-
-```javascript
-const routes = {
-    '/': { component: 'HomePage' },
-    '/about': { component: 'AboutPage' },
-    '/contact': { component: 'ContactPage' }
-};
-```
-
-### Parameterized Routes
+The router leverages Juris's reactive state system for automatic UI updates:
 
 ```javascript
-const routes = {
-    '/users/:id': { 
-        component: 'UserProfile',
-        guards: [requireAuth]
-    },
-    '/posts/:category/:slug': { 
-        component: 'BlogPost',
-        metadata: { requiresAuth: true }
-    }
-};
-```
-
-### Dynamic Route Management
-
-```javascript
-// Add routes at runtime
-router.api.addRoute('/admin/:section', {
-    component: 'AdminPanel',
-    guards: [requireAdmin]
-});
-
-// Remove routes
-router.api.removeRoute('/admin/:section');
-
-// Check if route exists
-const exists = router.api.hasRoute('/admin');
-```
-
-## Route Guards
-
-### Global Guards
-
-```javascript
-const config = {
-    globalGuards: {
-        beforeEnter: [
-            async (newUrl, oldUrl, routeMatch) => {
-                // Check authentication
-                const user = getState('user.current');
-                if (!user && newUrl.startsWith('/admin')) {
-                    navigate('/login');
-                    return false; // Block navigation
+// Component that reacts to route changes
+const PageContent = (props, { getState }) => {
+    return {
+        main: {
+            class: 'page-content',
+            children: () => {
+                const currentPath = getState('url.path', '/');
+                const params = getState('url.params', {});
+                
+                switch (currentPath) {
+                    case '/':
+                        return [{ HomePage: {} }];
+                    case '/products':
+                        return [{ ProductList: {} }];
+                    default:
+                        if (currentPath.startsWith('/users/')) {
+                            return [{ UserProfile: { userId: params.id } }];
+                        }
+                        return [{ NotFound: {} }];
                 }
-                return true; // Allow navigation
+            }
+        }
+    };
+};
+
+// Automatic subscription to route changes
+juris.subscribe('url.path', (newPath, oldPath) => {
+    console.log(`Route changed from ${oldPath} to ${newPath}`);
+});
+```
+
+## Route Guards and Security
+
+### Authentication Guards
+
+```javascript
+const requireAuth = async (newUrl, oldUrl, routeMatch) => {
+    const user = juris.getState('currentUser');
+    if (!user && routeMatch.route.requiresAuth) {
+        router.navigate('/login');
+        return false; // Block navigation
+    }
+    return true; // Allow navigation
+};
+
+const config = {
+    routes: {
+        '/dashboard': { 
+            name: 'Dashboard',
+            requiresAuth: true,
+            guards: [requireAuth]
+        }
+    },
+    globalGuards: {
+        beforeEnter: [requireAuth],
+        afterEnter: [
+            (newUrl) => {
+                // Analytics tracking
+                analytics.track('page_view', { path: newUrl });
             }
         ],
-        afterEnter: [
+        beforeLeave: [
             (newUrl, oldUrl, routeMatch) => {
-                // Track page views
-                analytics.track('page_view', { path: newUrl });
+                // Confirm leaving unsaved changes
+                const hasUnsavedChanges = juris.getState('form.hasChanges', false);
+                if (hasUnsavedChanges) {
+                    return confirm('You have unsaved changes. Are you sure you want to leave?');
+                }
+                return true;
             }
         ]
     }
 };
 ```
 
-### Route-Specific Guards
-
-```javascript
-const requireAuth = async (newUrl, oldUrl, routeMatch) => {
-    const isAuthenticated = await checkAuth();
-    if (!isAuthenticated) {
-        router.api.navigate('/login');
-        return false;
-    }
-    return true;
-};
-
-const routes = {
-    '/dashboard': {
-        component: 'Dashboard',
-        guards: [requireAuth]
-    }
-};
-```
-
-## State Integration
-
-The router automatically syncs URL changes with the Juris state system:
-
-```javascript
-// React to URL changes in components
-const MyComponent = (props, { getState }) => {
-    return {
-        div: {
-            text: () => {
-                const path = getState('url.path', '/');
-                return `Current page: ${path}`;
-            }
-        }
-    };
-};
-
-// Subscribe to route changes
-juris.subscribe('url.path', (newPath, oldPath) => {
-    console.log(`Navigated from ${oldPath} to ${newPath}`);
-});
-```
-
-## URL Building and Parsing
-
-```javascript
-// Build URLs with parameters
-const userUrl = router.api.buildUrl('/users/:id', { id: 123 }, { tab: 'profile' });
-// Result: '/users/123?tab=profile'
-
-// Parse URLs
-const parsed = router.api.parseUrl('/users/123?tab=profile&sort=asc#section');
-// Result: {
-//   path: '/users/123',
-//   params: { id: '123' },
-//   query: { tab: 'profile', sort: 'asc' },
-//   hash: 'section',
-//   segments: { full: '/users/123', parts: ['users', '123'], base: 'users', sub: '123' }
-// }
-```
-
-## Active Route Detection
-
-```javascript
-// Check if route is active
-const isActive = router.api.isActive('/users'); // true for '/users/123'
-const isExactActive = router.api.isActive('/users', true); // false for '/users/123'
-
-// Use in components
-const NavLink = (props, { getState }) => {
-    const isActive = () => router.api.isActive(props.to, props.exact);
-    
-    return {
-        a: {
-            href: props.to,
-            class: () => isActive() ? 'nav-link active' : 'nav-link',
-            onclick: (e) => {
-                e.preventDefault();
-                router.api.navigate(props.to);
-            },
-            text: props.children
-        }
-    };
-};
-```
-
 ## Event Callbacks
+
+The router provides comprehensive event callbacks for monitoring and controlling navigation:
 
 ```javascript
 const config = {
     events: {
         beforeChange: (newUrl, oldUrl) => {
             console.log(`About to navigate from ${oldUrl} to ${newUrl}`);
-            // Return false to prevent navigation
+            
+            // Conditional navigation prevention
+            const isFormDirty = juris.getState('form.isDirty', false);
+            if (isFormDirty && !confirm('Discard unsaved changes?')) {
+                return false; // Prevent navigation
+            }
+            
+            // Set loading state
+            juris.setState('ui.isNavigating', true);
+            return true; // Allow navigation
         },
+        
         afterChange: (newUrl, oldUrl) => {
-            console.log(`Navigated to ${newUrl}`);
-            // Update page title, analytics, etc.
+            console.log(`Successfully navigated to ${newUrl}`);
+            
+            // Clear loading state
+            juris.setState('ui.isNavigating', false);
+            
+            // Update page metadata
+            const routeMatch = router.matchRoute(newUrl);
+            if (routeMatch?.route?.name) {
+                document.title = `App - ${routeMatch.route.name}`;
+            }
+            
+            // Analytics tracking
+            if (typeof gtag !== 'undefined') {
+                gtag('config', 'GA_MEASUREMENT_ID', {
+                    page_path: newUrl
+                });
+            }
+            
+            // Clear error states
+            juris.setState('ui.error', null);
         },
+        
         onError: (context, error) => {
             console.error(`Router error in ${context}:`, error);
+            
+            // Set error state for user feedback
+            juris.setState('ui.error', {
+                message: `Navigation error: ${error.message}`,
+                context: context,
+                timestamp: Date.now()
+            });
+            
+            // Optional: Navigate to error page
+            if (context === 'route-matching' && router.hasRoute('/error')) {
+                router.navigate('/error');
+            }
         },
+        
         onGuardFail: (newUrl, oldUrl) => {
-            console.log(`Navigation to ${newUrl} was blocked`);
+            console.log(`Navigation to ${newUrl} was blocked by guards`);
+            
+            // User feedback for blocked navigation
+            juris.setState('ui.notification', {
+                type: 'warning',
+                message: 'Access denied. Please check your permissions.',
+                duration: 3000
+            });
+            
+            // Optional: Redirect to appropriate page
+            const user = juris.getState('currentUser');
+            if (!user) {
+                router.navigate('/login');
+            } else {
+                router.navigate('/unauthorized');
+            }
+        }
+    }
+};
+```
+
+### Global Guards vs Event Callbacks
+
+Understanding when to use guards vs event callbacks:
+
+```javascript
+const config = {
+    // Global Guards - Control navigation flow
+    globalGuards: {
+        beforeEnter: [
+            // Use for authentication/authorization
+            async (newUrl, oldUrl, routeMatch) => {
+                const user = await getCurrentUser();
+                const route = routeMatch?.route;
+                
+                if (route?.requiresAuth && !user) {
+                    router.navigate('/login');
+                    return false; // Block navigation
+                }
+                
+                if (route?.requiredRoles) {
+                    const hasRole = route.requiredRoles.some(role => 
+                        user?.roles?.includes(role)
+                    );
+                    if (!hasRole) {
+                        return false; // Block navigation
+                    }
+                }
+                
+                return true; // Allow navigation
+            }
+        ],
+        
+        afterEnter: [
+            // Use for side effects after successful navigation
+            (newUrl, oldUrl, routeMatch) => {
+                // Log user activity
+                logUserActivity({
+                    action: 'navigate',
+                    from: oldUrl,
+                    to: newUrl,
+                    timestamp: new Date().toISOString()
+                });
+                
+                // Update user preferences
+                const user = juris.getState('currentUser');
+                if (user) {
+                    updateUserPreference('lastVisitedPage', newUrl);
+                }
+            }
+        ],
+        
+        beforeLeave: [
+            // Use for cleanup or confirmation before leaving
+            (newUrl, oldUrl, routeMatch) => {
+                // Auto-save drafts
+                const draftContent = juris.getState('editor.content');
+                if (draftContent && oldUrl.includes('/editor')) {
+                    saveDraft(draftContent);
+                }
+                
+                // Confirm leaving active processes
+                const activeDownloads = juris.getState('downloads.active', []);
+                if (activeDownloads.length > 0) {
+                    return confirm(`${activeDownloads.length} downloads are active. Leave anyway?`);
+                }
+                
+                return true;
+            }
+        ]
+    },
+    
+    // Event Callbacks - Monitor and react to navigation
+    events: {
+        beforeChange: (newUrl, oldUrl) => {
+            // Use for UI state management
+            juris.executeBatch(() => {
+                juris.setState('ui.isNavigating', true);
+                juris.setState('ui.previousUrl', oldUrl);
+                juris.setState('ui.navigationStartTime', Date.now());
+            });
+        },
+        
+        afterChange: (newUrl, oldUrl) => {
+            // Use for post-navigation updates
+            const navigationTime = Date.now() - juris.getState('ui.navigationStartTime', 0);
+            
+            juris.executeBatch(() => {
+                juris.setState('ui.isNavigating', false);
+                juris.setState('ui.navigationTime', navigationTime);
+                juris.setState('analytics.pageViews', prev => (prev || 0) + 1);
+            });
+            
+            // Performance monitoring
+            if (navigationTime > 1000) {
+                console.warn(`Slow navigation detected: ${navigationTime}ms to ${newUrl}`);
+            }
         }
     }
 };
@@ -327,7 +415,27 @@ const config = {
 
 ## Advanced Features
 
-### Segment Parsing
+### Query State Synchronization
+
+```javascript
+const config = {
+    queryStateSync: {
+        enabled: true,
+        stateBasePath: '__state',
+        debounceMs: 150,
+        parseTypes: true,
+        encodeArrays: true,
+        excludeEmpty: true,
+        includeInHistory: true
+    }
+};
+
+// Query parameters automatically sync with state
+// URL: /products?category=electronics&sort=price
+// State: { __state: { category: 'electronics', sort: 'price' } }
+```
+
+### Intelligent Segment Parsing
 
 ```javascript
 const config = {
@@ -340,134 +448,245 @@ const config = {
 };
 
 // For URL: /products/electronics/phones/iphone
-// Results in segments: {
-//   full: '/products/electronics/phones/iphone',
-//   parts: ['products', 'electronics', 'phones', 'iphone'],
-//   base: 'products',
-//   sub: 'electronics',
-//   section: 'phones',
-//   item: 'iphone'
+// Results in reactive state:
+// {
+//   url: {
+//     segments: {
+//       full: '/products/electronics/phones/iphone',
+//       parts: ['products', 'electronics', 'phones', 'iphone'],
+//       base: 'products',
+//       sub: 'electronics',
+//       section: 'phones',
+//       item: 'iphone'
+//     }
+//   }
 // }
 ```
 
-### Scroll Position Management
+## Progressive Enhancement
+
+Enhance existing HTML without breaking changes:
 
 ```javascript
-const config = {
-    preserveScrollPosition: true // Automatically save/restore scroll positions
-};
-```
-
-### State Synchronization
-
-```javascript
-const config = {
-    syncOnStateChange: true // Update URL when state changes
-};
-
-// Now changing state will update the URL
-juris.setState('url.path', '/new-page'); // Updates browser URL
-```
-
-## Best Practices
-
-### 1. Use Route Guards for Authentication
-
-```javascript
-const authGuard = async (newUrl, oldUrl, routeMatch) => {
-    const token = localStorage.getItem('authToken');
-    if (!token && routeMatch?.route?.requiresAuth) {
-        router.api.navigate('/login');
-        return false;
-    }
-    return true;
-};
-```
-
-### 2. Handle 404s Gracefully
-
-```javascript
-const config = {
-    routes: {
-        '/404': { component: 'NotFoundPage' }
-    },
-    notFoundRoute: '/404'
-};
-```
-
-### 3. Use Batch Updates for Multiple State Changes
-
-```javascript
-router.api.executeBatch(() => {
-    juris.setState('url.path', '/users/123');
-    juris.setState('url.query', { tab: 'profile' });
-    juris.setState('user.current', userData);
-});
-```
-
-### 4. Clean Up Subscriptions
-
-```javascript
-const MyComponent = (props, context) => {
-    let unsubscribe;
-    
+// Enhance existing navigation
+juris.enhance('nav a', (element, { getState, setState }) => {
     return {
-        hooks: {
-            onMount: () => {
-                unsubscribe = juris.subscribe('url.path', (path) => {
-                    console.log('Route changed:', path);
-                });
-            },
-            onUnmount: () => {
-                if (unsubscribe) unsubscribe();
-            }
+        onclick: (e) => {
+            e.preventDefault();
+            const href = element.getAttribute('href');
+            router.navigate(href.replace('#', ''));
         },
-        render: () => ({ div: { text: 'Component content' } })
+        class: () => {
+            const href = element.getAttribute('href').replace('#', '');
+            return router.isActive(href) ? 'active' : '';
+        }
     };
-};
+});
 ```
 
 ## API Reference
 
 ### Navigation Methods
-- `navigate(path, options)` - Navigate to a route
-- `replace(path, options)` - Replace current route
-- `back()` - Go back in history
-- `forward()` - Go forward in history
-- `go(delta)` - Go to specific history position
+
+```javascript
+// Navigate to routes
+router.navigate('/products');
+router.navigate('/users/123');
+router.replace('/login'); // Replace current history entry
+
+// Browser navigation
+router.back();
+router.forward();
+router.go(-2); // Go back 2 steps
+```
 
 ### State Access Methods
-- `getCurrentPath()` - Get current path
-- `getSegments()` - Get parsed segments
-- `getParams()` - Get route parameters
-- `getQuery()` - Get query parameters
 
-### Route Management Methods
-- `addRoute(path, config)` - Add a route
-- `removeRoute(path)` - Remove a route
-- `hasRoute(path)` - Check if route exists
-- `matchRoute(path)` - Match route pattern
+```javascript
+// Get current route information
+const path = router.getCurrentPath();
+const params = router.getParams(); // { id: '123' }
+const query = router.getQuery(); // { tab: 'profile', sort: 'asc' }
+const segments = router.getSegments(); // Parsed path segments
+```
+
+### Route Management
+
+```javascript
+// Dynamic route management
+router.addRoute('/admin/:section', {
+    name: 'Admin Panel',
+    guards: [requireAdmin]
+});
+
+router.removeRoute('/admin/:section');
+const exists = router.hasRoute('/admin');
+```
 
 ### Utility Methods
-- `buildUrl(path, params, query)` - Build URL string
-- `parseUrl(url)` - Parse URL components
-- `isActive(path, exact)` - Check if route is active
+
+```javascript
+// URL building and parsing
+const url = router.buildUrl('/users/:id', { id: 123 }, { tab: 'profile' });
+// Result: '/users/123?tab=profile'
+
+const parsed = router.parseUrl('/users/123?tab=profile');
+// Result: { path: '/users/123', params: { id: '123' }, query: { tab: 'profile' } }
+
+// Active route detection
+const isActive = router.isActive('/products');
+const isExactActive = router.isActive('/products', true);
+```
+
+## ARM (Advanced Reactive Management)
+
+Use Juris's ARM system for global event handling with router integration:
+
+```javascript
+// Enhanced event handling with router context
+const windowEvents = juris.arm(window, ({ getState, setState, router }) => ({
+    onpopstate: (e) => {
+        // Handle browser back/forward with full context
+        const newPath = router.getCurrentPath();
+        setState('navigation.browserNavigation', true);
+    },
+    
+    onhashchange: (e) => {
+        // Custom hash handling
+        const hash = window.location.hash;
+        router.navigate(hash.substring(1));
+    }
+}));
+```
+
+## Configuration Options
+
+### Complete Configuration Example
+
+```javascript
+const routerConfig = {
+    // Core routing settings
+    mode: 'hash',                        // 'hash' | 'history' | 'memory'
+    basePath: '',                        // Base path for history mode
+    caseSensitive: false,                // Case sensitive matching
+    trailingSlash: 'ignore',             // 'strict' | 'ignore' | 'redirect'
+    
+    // Route definitions
+    routes: {},
+    defaultRoute: '/',
+    notFoundRoute: '/404',
+    
+    // State management integration
+    statePath: 'url',
+    stateStructure: {
+        path: 'path',
+        segments: 'segments',
+        params: 'params',
+        query: 'query',
+        hash: 'hash'
+    },
+    
+    // Performance optimization
+    debounceMs: 0,                       // Debounce URL changes
+    preventDuplicates: true,             // Prevent duplicate navigation
+    preserveScrollPosition: false,       // Restore scroll positions
+    
+    // Query state synchronization
+    queryStateSync: {
+        enabled: false,
+        stateBasePath: '__state',
+        debounceMs: 150,
+        parseTypes: true,
+        encodeArrays: true,
+        excludeEmpty: true,
+        includeInHistory: true
+    },
+    
+    // Segment parsing
+    segmentParsing: {
+        enabled: true,
+        maxDepth: 10,
+        customKeys: ['base', 'sub', 'section', 'item'],
+        includeEmpty: false
+    },
+    
+    // Event callbacks
+    events: {
+        beforeChange: null,
+        afterChange: null,
+        onError: null,
+        onGuardFail: null
+    },
+    
+    // Route guards
+    globalGuards: {
+        beforeEnter: [],
+        afterEnter: [],
+        beforeLeave: []
+    },
+    
+    // Debug options
+    debug: false,
+    logPrefix: '🧭'
+};
+```
+
+## Best Practices
+
+### 1. Leverage Juris's Object-First Architecture
+
+```javascript
+// Use objects to define reactive routing components
+const RouteAwareComponent = (props, { getState }) => ({
+    div: {
+        class: () => `page page-${getState('url.segments.base', 'home')}`,
+        children: () => {
+            const path = getState('url.path');
+            return path === '/dashboard' ? [{ Dashboard: props }] : [{ PublicPage: props }];
+        }
+    }
+});
+```
+
+### 2. Implement Temporal Independence
+
+```javascript
+// Components should work regardless of routing state
+const UserProfile = (props, { getState }) => {
+    // Get user ID from props OR route params
+    const userId = props.userId || getState('url.params.id');
+    
+    return {
+        div: {
+            class: 'user-profile',
+            text: () => {
+                const user = getState(`users.${userId}`);
+                return user ? `Welcome, ${user.name}` : 'Loading...';
+            }
+        }
+    };
+};
+```
+
+### 3. Use Route Guards for Security
+
+```javascript
+const securityGuards = {
+    requireAuth: async (newUrl, oldUrl, routeMatch) => {
+        const isAuthenticated = await checkAuthStatus();
+        if (!isAuthenticated && routeMatch.route.requiresAuth) {
+            router.navigate('/login');
+            return false;
+        }
+        return true;
+    }
+};
+```
 
 ## Troubleshooting
 
-### Common Issues
-
-**Routes not matching**: Check that your route patterns use `:param` syntax for parameters and that paths are properly normalized.
-
-**State not updating**: Ensure the router is properly initialized and that you're subscribing to the correct state paths.
-
-**Guards not executing**: Verify that guards return boolean values or promises that resolve to booleans.
-
-**Memory leaks**: Make sure to clean up subscriptions and avoid creating new guard functions on every render.
-
 ### Debug Mode
-
-Enable debug mode to see detailed logging:
+Enable comprehensive logging:
 
 ```javascript
 const config = {
@@ -476,8 +695,33 @@ const config = {
 };
 ```
 
-This will log route changes, guard executions, and other internal operations to help with debugging.
+### Common Issues
+
+**Routes not matching**: Verify route patterns use `:param` syntax and paths are normalized.
+
+**State not updating**: Ensure proper Juris state subscription patterns.
+
+**Guards failing**: Check that guards return boolean values or promises resolving to booleans.
+
+**Memory leaks**: Clean up subscriptions in component lifecycle hooks.
+
+## Framework Integration
+
+The Juris Router is designed specifically for the Juris framework's architecture:
+
+- **Object-First**: Define routing logic using pure JavaScript objects
+- **Temporal Independence**: Works with any component lifecycle
+- **Reactive Integration**: Automatic state synchronization
+- **Progressive Enhancement**: Enhance existing HTML without breaking changes
+- **AI Collaboration Ready**: Structured for AI-assisted development
+
+## Resources
+
+- [[Juris Framework Documentation](https://jurisjs.com/)](https://jurisjs.com)
+- [[Interactive Router Examples](https://codepen.io/jurisauthor)](https://codepen.io/jurisauthor)
+- [[GitHub Repository](https://github.com/jurisjs/juris)](https://github.com/jurisjs/juris)
+- [[Online Testing Platform](https://jurisjs.com/tests/juris_pure_test_interface.html)](https://jurisjs.com/tests/juris_pure_test_interface.html)
 
 ## License
 
-MIT License - See the Juris framework documentation for full license details.
+MIT License - Part of the Juris JavaScript Unified Reactive Interface Solution
